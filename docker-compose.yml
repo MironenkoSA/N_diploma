@@ -1,0 +1,72 @@
+name: agro-market
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: agro_postgres
+    environment:
+      POSTGRES_DB: agrodb
+      POSTGRES_USER: agrouser
+      POSTGRES_PASSWORD: agropass
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      # 01 = schema, 02 = demo data — postgres runs these alphabetically on first start
+      - ./backend/migrations/init.sql:/docker-entrypoint-initdb.d/01_init.sql
+      - ./backend/migrations/seed.sql:/docker-entrypoint-initdb.d/02_seed.sql
+    ports:
+      - "5433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U agrouser -d agrodb"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: agro_backend
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: agrodb
+      DB_USER: agrouser
+      DB_PASSWORD: agropass
+      DATABASE_URL: postgresql://agrouser:agropass@postgres:5432/agrodb
+      JWT_SECRET: super_secret_jwt_key_change_in_prod_2024
+      JWT_REFRESH_SECRET: super_refresh_secret_change_in_prod_2024
+      JWT_EXPIRES_IN: 15m
+      JWT_REFRESH_EXPIRES_IN: 7d
+      FRONTEND_URL: http://localhost:3000
+      SMTP_HOST: smtp.mailtrap.io
+      SMTP_PORT: 2525
+      SMTP_SECURE: "false"
+      SMTP_USER: ""
+      SMTP_PASS: ""
+      SMTP_FROM: noreply@agromarket.local
+      UPLOAD_DIR: /uploads
+    volumes:
+      - uploads_data:/uploads
+    ports:
+      - "4001:4000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: agro_frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  uploads_data:
