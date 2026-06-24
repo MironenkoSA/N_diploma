@@ -13,7 +13,7 @@ const authenticate = async (req, res, next) => {
     const result = await pool.query(
       `SELECT u.id, u.email, u.name, u.phone, u.role_id,
               r.name as role_name, u.is_active,
-              u.show_phone, u.show_email
+              u.show_phone, u.show_email, u.email_verified
        FROM users u JOIN roles r ON u.role_id = r.id
        WHERE u.id = $1`,
       [decoded.userId]
@@ -42,7 +42,7 @@ const optionalAuth = async (req, res, next) => {
     const result = await pool.query(
       `SELECT u.id, u.email, u.name, u.phone, u.role_id,
               r.name as role_name, u.is_active,
-              u.show_phone, u.show_email
+              u.show_phone, u.show_email, u.email_verified
        FROM users u JOIN roles r ON u.role_id = r.id WHERE u.id = $1`,
       [decoded.userId]
     );

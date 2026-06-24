@@ -278,7 +278,7 @@ INSERT INTO users (id, email, password_hash, name, role_id, is_active, email_ver
 -- ============================================
 CREATE TABLE IF NOT EXISTS transactions (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-  listing_id UUID NOT NULL REFERENCES listings(id) ON DELETE SET NULL,
+  listing_id UUID REFERENCES listings(id) ON DELETE SET NULL,
   buyer_id   UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   seller_id  UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   amount     NUMERIC(12,2) NOT NULL,

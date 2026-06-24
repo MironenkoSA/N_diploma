@@ -81,6 +81,8 @@ class NotificationService {
     // Fix 4: use FRONTEND_URL env var, not hardcoded localhost
     const baseUrl = (process.env.FRONTEND_URL || 'http://localhost:3000').replace(/\/$/, '');
 
+    logger.info(`[SMTP] Sending email to ${email}`);
+    try {
     await this.transporter.sendMail({
       from:    process.env.SMTP_FROM || 'noreply@agromarket.local',
       to:      email,
@@ -104,7 +106,41 @@ class NotificationService {
           </p>
         </div>
       `
-    });
+      });
+      logger.info(`[SMTP] Email sent successfully to ${email}`);
+    } catch (err) {
+      logger.error(`[SMTP] Failed to send email to ${email}`, { error: err.message });
+      throw err;
+    }
+  }
+
+  async sendWelcomeEmail(email, name) {
+    const baseUrl = (process.env.FRONTEND_URL || 'http://localhost:3002').replace(/\/$/, '');
+    logger.info(`[SMTP] Sending welcome email to ${email}`);
+    try {
+      await this.transporter.sendMail({
+        from: process.env.SMTP_FROM || process.env.SMTP_USER,
+        to: email,
+        subject: 'Добро пожаловать в AgroMarket!',
+        html: `
+          <div style="font-family:sans-serif;max-width:520px;margin:0 auto">
+            <h2 style="color:#2d6a30">🌾 Добро пожаловать в AgroMarket!</h2>
+            <p>Здравствуйте, ${name}!</p>
+            <p>Ваш аккаунт успешно создан. Теперь вы можете размещать объявления и находить технику.</p>
+            <p style="margin:1.5rem 0">
+              <a href="${baseUrl}"
+                 style="background:#2d6a30;color:white;padding:0.75rem 1.5rem;border-radius:6px;text-decoration:none;font-weight:600">
+                Перейти на сайт →
+              </a>
+            </p>
+          </div>
+        `
+      });
+      logger.info(`[SMTP] Welcome email sent to ${email}`);
+    } catch (err) {
+      logger.error(`[SMTP] Failed to send welcome email to ${email}`, { error: err.message });
+      throw err;
+    }
   }
 }
 

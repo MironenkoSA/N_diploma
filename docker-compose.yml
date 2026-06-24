@@ -39,18 +39,18 @@ services:
       JWT_REFRESH_SECRET: super_refresh_secret_change_in_prod_2024
       JWT_EXPIRES_IN: 15m
       JWT_REFRESH_EXPIRES_IN: 7d
-      FRONTEND_URL: http://localhost:3000
-      SMTP_HOST: smtp.mailtrap.io
-      SMTP_PORT: 2525
+      FRONTEND_URL: http://localhost:3002
+      SMTP_HOST: smtp.yandex.ru
+      SMTP_PORT: 587
       SMTP_SECURE: "false"
-      SMTP_USER: ""
-      SMTP_PASS: ""
-      SMTP_FROM: noreply@agromarket.local
+      SMTP_USER: cthulhufollover@yandex.ru
+      SMTP_PASS: zphoavgxelssmbdv
+      SMTP_FROM: cthulhufollover@yandex.ru
       UPLOAD_DIR: /uploads
     volumes:
       - uploads_data:/uploads
     ports:
-      - "4001:4000"
+      - "4002:4000"
     depends_on:
       postgres:
         condition: service_healthy
@@ -62,7 +62,7 @@ services:
       dockerfile: Dockerfile
     container_name: agro_frontend
     ports:
-      - "3000:80"
+      - "3002:80"
     depends_on:
       - backend
     restart: unless-stopped

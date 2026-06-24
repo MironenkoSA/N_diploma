@@ -3,6 +3,7 @@ const jwt    = require('jsonwebtoken');
 const crypto = require('crypto');
 const { v4: uuidv4 } = require('uuid');
 const pool   = require('../config/db');
+const notificationService = require('./notificationService');
 
 const SALT_ROUNDS = 12;
 
@@ -25,10 +26,17 @@ class AuthService {
     );
 
     const user   = r.rows[0];
+
+    // Send verification email (non-blocking)
+    notificationService.sendWelcomeEmail(user.email, user.name).catch(err => {
+      const logger = require('../config/logger');
+      logger.error('Failed to send verification email', { error: err.message });
+    });
+
     const tokens = await this.generateTokens(user.id);
     return {
       user: { id: user.id, email: user.email, name: user.name, role: 'user',
-              phone: user.phone || null, showPhone: true, showEmail: false },
+              phone: user.phone || null, showPhone: true, showEmail: false, emailVerified: false },
       ...tokens
     };
   }
@@ -37,7 +45,7 @@ class AuthService {
   async login({ email, password }) {
     const result = await pool.query(
       `SELECT u.id, u.email, u.name, u.password_hash, u.is_active,
-              u.phone, u.show_phone, u.show_email, r.name as role_name
+              u.phone, u.show_phone, u.show_email, u.email_verified, r.name as role_name
        FROM users u JOIN roles r ON u.role_id = r.id
        WHERE u.email = $1`,
       [email.toLowerCase()]
@@ -57,9 +65,10 @@ class AuthService {
         email:     user.email,
         name:      user.name,
         role:      user.role_name,
-        phone:     user.phone     || null,
-        showPhone: user.show_phone ?? true,
-        showEmail: user.show_email ?? false,
+        phone:         user.phone         || null,
+        showPhone:     user.show_phone    ?? true,
+        showEmail:     user.show_email    ?? false,
+        emailVerified: user.email_verified ?? false,
       },
       ...tokens
     };

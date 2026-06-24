@@ -1,4 +1,5 @@
 import { Outlet, Link, useNavigate, useLocation } from 'react-router-dom';
+import EmailVerificationBanner from './EmailVerificationBanner';
 import { useAuthStore } from '../../store/authStore';
 import toast from 'react-hot-toast';
 import { useState, useEffect, useRef } from 'react';
@@ -161,6 +162,7 @@ export default function Layout() {
         )}
       </header>
 
+      <EmailVerificationBanner />
       <main style={{ flex: 1 }}>
         <Outlet />
       </main>

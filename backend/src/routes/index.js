@@ -13,11 +13,12 @@ const ratings      = require('../controllers/ratingController');
 const profile      = require('../controllers/profileController');       // Fix 1
 
 // ── Auth ──────────────────────────────────────────────
-router.post('/auth/register', auth.register);
-router.post('/auth/login',    auth.login);
-router.post('/auth/refresh',  auth.refresh);
-router.post('/auth/logout',   auth.logout);
-router.get('/auth/me',        authenticate, auth.me);
+router.post('/auth/register',            auth.register);
+router.post('/auth/login',               auth.login);
+router.post('/auth/refresh',             auth.refresh);
+router.post('/auth/logout',              auth.logout);
+router.get('/auth/me',                   authenticate, auth.me);
+router.post('/auth/resend-verification', authenticate, auth.resendVerification);
 
 // ── Categories ────────────────────────────────────────
 router.get('/categories', listings.getCategories);

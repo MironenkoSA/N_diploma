@@ -145,6 +145,30 @@ export function RegisterPage() {
             {errors.confirm && <span className="form-error">{errors.confirm.message}</span>}
           </div>
 
+          <div className="form-group" style={{ marginBottom: '1rem' }}>
+            <label style={{ display: 'flex', alignItems: 'flex-start', gap: '0.625rem', cursor: 'pointer' }}>
+              <input
+                type="checkbox"
+                style={{ marginTop: '3px', flexShrink: 0, width: '16px', height: '16px', cursor: 'pointer' }}
+                {...register('consent', {
+                  required: 'Необходимо согласие с политикой обработки данных'
+                })}
+              />
+              <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                Я ознакомлен(а) и согласен(на) с{' '}
+                <span style={{ color: 'var(--green-600)', textDecoration: 'underline', cursor: 'pointer' }}>
+                  политикой обработки персональных данных
+                </span>{' '}
+                и даю согласие на их обработку в соответствии с Федеральным законом №152-ФЗ «О персональных данных»
+              </span>
+            </label>
+            {errors.consent && (
+              <span className="form-error" style={{ display: 'block', marginTop: '0.25rem' }}>
+                {errors.consent.message}
+              </span>
+            )}
+          </div>
+
           <button type="submit" disabled={loading} className="btn btn-primary btn-lg" style={{ width: '100%' }}>
             {loading ? '⏳ Регистрация...' : 'Создать аккаунт'}
           </button>

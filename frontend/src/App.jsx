@@ -17,6 +17,7 @@ import FavoritesPage from './pages/FavoritesPage';
 import SubscriptionsPage from './pages/SubscriptionsPage';
 import SalesHistoryPage from './pages/SalesHistoryPage';
 import AccountPage from './pages/AccountPage';
+import VerifyEmailPage from './pages/VerifyEmailPage';
 
 function ProtectedRoute({ children, adminOnly = false }) {
   const { user, loading } = useAuthStore();
@@ -61,6 +62,7 @@ export default function App() {
           } />
           <Route path="account" element={<ProtectedRoute><AccountPage /></ProtectedRoute>} />
           <Route path="sales-history" element={<ProtectedRoute><SalesHistoryPage /></ProtectedRoute>} />
+          <Route path="verify-email" element={<VerifyEmailPage />} />
           <Route path="admin" element={
             <ProtectedRoute adminOnly><AdminPage /></ProtectedRoute>
           } />

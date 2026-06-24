@@ -60,11 +60,39 @@ const me = async (req, res) => {
     id:        req.user.id,
     email:     req.user.email,
     name:      req.user.name,
-    role:      req.user.role_name,
-    phone:     req.user.phone     || null,
-    showPhone: req.user.show_phone ?? true,
-    showEmail: req.user.show_email ?? false,
+    role:          req.user.role_name,
+    phone:         req.user.phone        || null,
+    showPhone:     req.user.show_phone   ?? true,
+    showEmail:     req.user.show_email   ?? false,
+    emailVerified: req.user.email_verified ?? false,
   });
 };
 
-module.exports = { register, login, refresh, logout, me };
+// In-memory rate limit: userId -> timestamp of last send
+const resendCooldowns = new Map();
+const RESEND_COOLDOWN_MS = 60 * 60 * 1000; // 1 hour
+
+const resendVerification = async (req, res) => {
+  try {
+    const userId = req.user.id;
+    const lastSent = resendCooldowns.get(userId);
+    const now = Date.now();
+
+    if (lastSent && now - lastSent < RESEND_COOLDOWN_MS) {
+      const minutesLeft = Math.ceil((RESEND_COOLDOWN_MS - (now - lastSent)) / 60000);
+      return res.status(429).json({
+        error: `Подождите ${minutesLeft} мин. перед повторной отправкой`
+      });
+    }
+
+    const notificationService = require('../services/notificationService');
+    await notificationService.sendWelcomeEmail(req.user.email, req.user.name);
+
+    resendCooldowns.set(userId, now);
+    res.json({ message: 'Письмо отправлено' });
+  } catch (err) {
+    res.status(500).json({ error: 'Не удалось отправить письмо' });
+  }
+};
+
+module.exports = { register, login, refresh, logout, me, resendVerification };

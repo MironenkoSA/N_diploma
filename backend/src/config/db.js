@@ -15,4 +15,12 @@ pool.on('error', (err) => {
   console.error('PostgreSQL pool error:', err);
 });
 
+// Auto-migrate: add columns that may be missing in existing installations
+pool.query(`
+  ALTER TABLE users ADD COLUMN IF NOT EXISTS show_phone BOOLEAN DEFAULT TRUE;
+  ALTER TABLE users ADD COLUMN IF NOT EXISTS show_email BOOLEAN DEFAULT FALSE;
+  ALTER TABLE listings ADD COLUMN IF NOT EXISTS video_filename TEXT;
+  ALTER TABLE transactions ALTER COLUMN listing_id DROP NOT NULL;
+`).catch(() => {}); // ignore if already exists or table not ready yet
+
 module.exports = pool;

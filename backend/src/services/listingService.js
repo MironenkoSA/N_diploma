@@ -85,8 +85,8 @@ class ListingService {
       `SELECT l.*,
               c.name as category_name, c.slug as category_slug,
               u.name as seller_name, u.id as seller_id, u.created_at as seller_since,
-              CASE WHEN u.show_phone = TRUE THEN u.phone ELSE NULL END as seller_phone,
-              CASE WHEN u.show_email = TRUE THEN u.email ELSE NULL END as seller_email
+              u.phone as seller_phone_raw,
+              u.email as seller_email_raw
               ${userId ? ', EXISTS(SELECT 1 FROM favorites WHERE user_id = $2 AND listing_id = l.id) as is_favorite' : ''}
        FROM listings l
        JOIN categories c ON l.category_id = c.id
@@ -107,6 +107,11 @@ class ListingService {
     listing.specs     = specs.rows[0]     || null;
     listing.images    = images.rows;
     listing.checklist = checklist.rows[0] || null;
+    // Apply contact visibility in JS (resilient if DB columns missing)
+    listing.seller_phone = listing.show_phone !== false ? listing.seller_phone_raw : null;
+    listing.seller_email = listing.show_email === true  ? listing.seller_email_raw : null;
+    delete listing.seller_phone_raw;
+    delete listing.seller_email_raw;
 
     await pool.query('UPDATE listings SET views_count = views_count + 1 WHERE id = $1', [id]);
     return listing;
